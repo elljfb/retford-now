@@ -1,0 +1,112 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import PhotoFigure from "../components/PhotoFigure.astro";
+import { sections, guides } from "../data/site";
+import { getGuidePhoto, homepagePhoto } from "../data/photos";
+
+const featuredGuidePaths = [
+  "explore/kings-park",
+  "explore/historic-buildings",
+  "visit/getting-to-retford",
+  "town-guide/pubs-and-bars",
+];
+const featuredGuides = featuredGuidePaths.map((path) => {
+  const guide = guides.find((item) => `${item.section}/${item.slug}` === path);
+  if (!guide) throw new Error(`Featured guide not found: ${path}`);
+
+  return { guide, photo: getGuidePhoto(guide.section, guide.slug) };
+});
+---
+
+<SiteLayout
+  title="Your independent guide to Retford"
+  description="A practical, independent guide to Retford, Nottinghamshire. Explore local places, plan a visit and find useful information for everyday life."
+>
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> RETFORD · NOTTINGHAMSHIRE</p>
+        <h1>A town worth<br /><em>getting to know.</em></h1>
+        <p class="hero-intro">
+          Your independent guide to Retford — for curious visitors, local lives and anyone thinking of making this market town home.
+        </p>
+        <div class="hero-actions">
+          <a class="button button-light" href="/explore/">Start exploring <span aria-hidden="true">↗</span></a>
+          <a class="text-link text-link-light" href="/living/">Thinking of moving?</a>
+        </div>
+      </div>
+      <PhotoFigure photo={homepagePhoto} className="photo-figure hero-photo" loading="eager" />
+    </div>
+  </section>
+
+  <section class="intro-strip">
+    <div class="intro-label">A guide with<br />a local point of view</div>
+    <p>
+      Not a directory of everything. A thoughtful starting point for understanding the town, finding your way around and making the most of a day here.
+    </p>
+    <a href="/about/" class="arrow-link" aria-label="About this guide">↗</a>
+  </section>
+
+  <section class="section-block section-explore">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow eyebrow-dark">FIND YOUR WAY AROUND</p>
+        <h2>Retford, at a glance.</h2>
+      </div>
+      <p class="section-heading-note">Six ways into the town.<br />Pick what you came for.</p>
+    </div>
+    <div class="category-grid">
+      {sections.map((section, index) => (
+        <a class={`category-card category-card-${index + 1}`} href={`/${section.slug}/`}>
+          <span class="category-number">0{index + 1}</span>
+          <span class="category-icon" aria-hidden="true">{section.icon}</span>
+          <h3>{section.title}</h3>
+          <p>{section.description}</p>
+          <span class="category-arrow" aria-hidden="true">↗</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="featured-block">
+    <div class="featured-heading">
+      <div>
+        <p class="eyebrow">A FEW GOOD PLACES TO BEGIN</p>
+        <h2>Make a day of it.</h2>
+      </div>
+      <a class="text-link" href="/explore/">All things to do <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="guide-grid">
+      {featuredGuides.map(({ guide, photo }, index) => (
+        <article class={`guide-card guide-card-${index + 1}`}>
+          <div class="guide-card-art">
+            <img src={photo.src} alt="" loading="lazy" decoding="async" />
+            <span class="guide-photo-credit">
+              Photo by <a href={photo.creatorUrl} target="_blank" rel="noreferrer">{photo.creator}</a>
+              · <a href={photo.sourceUrl} target="_blank" rel="noreferrer">Geograph</a>
+              · <a href={photo.licenseUrl} target="_blank" rel="noreferrer">{photo.license}</a>
+            </span>
+          </div>
+          <a class="guide-card-copy" href={`/${guide.section}/${guide.slug}/`}>
+            <p class="card-kicker">{sections.find((section) => section.slug === guide.section)?.shortTitle}</p>
+            <h3>{guide.title}</h3>
+            <p>{guide.description}</p>
+            <span class="read-link">Read the guide <span aria-hidden="true">↗</span></span>
+          </a>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="note-band">
+    <div class="note-mark" aria-hidden="true">“</div>
+    <div>
+      <p class="eyebrow">USEFUL, NOT JUST SEARCHABLE</p>
+      <h2>Made for real plans<br />and real questions.</h2>
+    </div>
+    <p class="note-body">
+      We point you towards trusted local sources when details change, and focus on the context that helps you make sense of Retford. If something needs checking, we’ll say so.
+    </p>
+    <a class="button button-green" href="/editorial-policy/">How we put this together <span aria-hidden="true">↗</span></a>
+  </section>
+</SiteLayout>

@@ -1,0 +1,27 @@
+---
+import { sections } from "../data/site";
+
+const currentPath = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/" aria-label="Retford Now home">
+      <span class="brand-mark" aria-hidden="true">R</span>
+      <span class="brand-copy">
+        <strong>Retford Now</strong>
+        <small>Your independent town guide</small>
+      </span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      {sections.map((section) => (
+        <a
+          href={`/${section.slug}/`}
+          aria-current={currentPath.startsWith(`/${section.slug}/`) ? "page" : undefined}
+        >
+          {section.shortTitle}
+        </a>
+      ))}
+    </nav>
+  </div>
+</header>

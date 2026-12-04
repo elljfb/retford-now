@@ -1,0 +1,31 @@
+---
+import { sections } from "../data/site";
+---
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-about">
+      <a class="footer-brand" href="/">Retford Now</a>
+      <p>An independent guide to Retford, Nottinghamshire — made to help you explore, visit and feel at home.</p>
+    </div>
+    <div class="footer-links">
+      <strong>Explore the guide</strong>
+      {sections.map((section) => <a href={`/${section.slug}/`}>{section.title}</a>)}
+    </div>
+    <div class="footer-links">
+      <strong>About this site</strong>
+      <a href="/about/">About Retford Now</a>
+      <a href="/contact/">Contact</a>
+      <a href="/editorial-policy/">Editorial approach</a>
+      <a href="/privacy-policy/">Privacy policy</a>
+      <a href="/cookie-policy/">Cookie policy</a>
+      <a href="/terms-and-conditions/">Terms and conditions</a>
+      <a href="/advertising-policy/">Advertising policy</a>
+      <a href="/disclaimer/">Disclaimer</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>Independent local information. Always check official sources for details that change.</span>
+    <span>© {new Date().getFullYear()} Retford Now</span>
+  </div>
+</footer>

@@ -1,0 +1,23 @@
+---
+import type { Photo } from "../data/photos";
+
+interface Props {
+  photo: Photo;
+  className?: string;
+  loading?: "eager" | "lazy";
+}
+
+const { photo, className = "photo-figure", loading = "lazy" } = Astro.props;
+---
+
+<figure class={className}>
+  <img src={photo.src} alt={photo.alt} loading={loading} decoding="async" />
+  <figcaption>
+    <span>{photo.caption}</span>
+    <span class="photo-credit">
+      Photo by <a href={photo.creatorUrl} target="_blank" rel="noreferrer">{photo.creator}</a> ({photo.dateTaken})
+      via <a href={photo.sourceUrl} target="_blank" rel="noreferrer">Geograph Britain and Ireland</a>,
+      under <a href={photo.licenseUrl} target="_blank" rel="noreferrer">{photo.license}</a>. Unmodified.
+    </span>
+  </figcaption>
+</figure>

@@ -2,7 +2,7 @@ import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 
 export default defineConfig({
-  site: "https://retford.info",
+  site: "https://retfordnow.com",
   output: "static",
   trailingSlash: "always",
   integrations: [sitemap()],

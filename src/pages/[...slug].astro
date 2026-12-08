@@ -1,257 +1,169 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
 import PhotoFigure from "../components/PhotoFigure.astro";
-import { sections, guides, getSection, getGuidesForSection } from "../data/site";
-import { getGuideSections } from "../data/guide-enrichment";
-import { getGuidePhoto, getSectionPhoto, getSupportingPhoto } from "../data/photos";
+import {
+  sections,
+  guides,
+  getSection,
+  getGuidesForSection,
+  readTime,
+  SITE_NAME,
+  SITE_URL,
+  type Guide,
+  type Section,
+} from "../data/site";
+import { supportingPages, type SupportingPage } from "../data/pages";
+import { photos, getPhoto } from "../data/photos";
+
+export function getStaticPaths() {
+  return [
+    ...sections.map((section) => ({ params: { slug: section.slug }, props: { section } })),
+    ...guides.map((guide) => ({ params: { slug: `${guide.section}/${guide.slug}` }, props: { guide } })),
+    ...supportingPages.map((page) => ({ params: { slug: page.slug }, props: { page } })),
+  ];
+}
+
+interface Props {
+  section?: Section;
+  guide?: Guide;
+  page?: SupportingPage;
+}
+
+const { section, guide, page } = Astro.props;
 
 const sectionId = (heading: string) =>
   heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-export function getStaticPaths() {
-  const sectionPaths = sections.map((section) => ({
-    params: { slug: section.slug },
-    props: { section },
-  }));
-  const guidePaths = guides.map((guide) => ({
-    params: { slug: `${guide.section}/${guide.slug}` },
-    props: { guide },
-  }));
-  const supportingPaths = [
-    {
-      params: { slug: "about" },
-      props: {
-        page: {
-          title: "About Retford Now",
-          description: "Why this independent guide exists and what it aims to offer.",
-          intro: "Retford Now is an independent guide for people who live in, are visiting or are considering a move to Retford, Nottinghamshire.",
-          paragraphs: [
-            "The aim is straightforward: make it easier to understand the town, find useful local information and plan a visit. That means prioritising practical context and well-chosen guides over a long list of thin pages.",
-            "This is an independent website and is not affiliated with Bassetlaw District Council, Nottinghamshire County Council or any other public body. Where information can change, we aim to direct readers to the organisation responsible for the latest details.",
-            "The site is being built over time. We would rather publish a smaller number of useful, checked pages than pretend to cover every local service before we have reliable information.",
-          ],
-        },
-      },
-    },
-    {
-      params: { slug: "privacy-policy" },
-      props: {
-        page: {
-          title: "Privacy policy",
-          description: "What information this independent, static guide uses and how external links work.",
-          intro: "Retford Now is a static information website. It does not offer user accounts, comment forms or a newsletter sign-up.",
-          paragraphs: [
-            "Retford Now uses Google AdSense to display advertisements. Google and its advertising partners may use cookies or other technologies to deliver, measure and personalise or limit advertising. They may collect or receive technical and usage information, including an IP address and information about the pages you visit.",
-            "Google explains how it uses data in advertising at policies.google.com/technologies/ads and provides controls for personalised advertising at adssettings.google.com. Browser privacy settings and cookie controls can limit third-party requests, although this may affect how advertisements are served.",
-            "The site loads typefaces from Google Fonts. Your browser may make a request to Google's servers when loading those files; Google may receive technical information such as your IP address as part of that request.",
-            "Some pages link to external organisations for current information. Those websites have their own privacy practices, which apply when you visit them.",
-            "The website is hosted using GitHub Pages. Like other web hosts, GitHub may process technical request data to deliver and protect the service. Consult GitHub's privacy statement for details.",
-            "For questions about data collected by this website, use the contact details on the contact page.",
-          ],
-        },
-      },
-    },
-    {
-      params: { slug: "editorial-policy" },
-      props: {
-        page: {
-          title: "Editorial approach",
-          description: "How Retford Now approaches research, accuracy and corrections.",
-          intro: "Useful local information depends on being clear about what is known, what may change and where a reader can check for themselves.",
-          paragraphs: [
-            "We aim to write for people making real decisions about exploring, visiting or living in Retford. Articles should offer context and practical next steps, not simply repeat a directory listing.",
-            "Timetables, opening hours, prices, service details and local arrangements can change. We link to relevant official or specialist sources where possible and encourage readers to verify time-sensitive details directly before travelling or relying on a service.",
-            "If you spot an error or have a useful correction, include the page address and a reliable source so the information can be reviewed and updated where appropriate.",
-            "Retford Now is an independent publisher. Inclusion of a link is for reader usefulness and does not imply endorsement. Content is general information, not a substitute for advice from the relevant service or authority.",
-          ],
-        },
-      },
-    },
-    {
-      params: { slug: "contact" },
-      props: {
-        page: {
-          title: "Contact Retford Now",
-          description: "How to contact the people behind this independent Retford guide.",
-          intro: "Retford Now is an independent static guide and does not have a contact form, live chat or public phone line.",
-          paragraphs: [
-            "For editorial corrections, local information or other enquiries, email the address below. Include the page address and a reliable source for any correction so it can be checked.",
-            "Please do not send private, medical or financial information. This website is not an emergency service and messages are not monitored for urgent requests; use the relevant official service instead.",
-            "The email address must be configured and monitored by the site operator before this page is published. If it is not active, replace it here with a working contact method.",
-          ],
-          contactEmail: "hello@retford.info",
-        },
-      },
-    },
-    {
-      params: { slug: "cookie-policy" },
-      props: {
-        page: {
-          title: "Cookie policy",
-          description: "Information about cookies and external services used by this static website.",
-          intro: "This website may use cookies and similar technologies through advertising and third-party services.",
-          paragraphs: [
-            "This is a static website and has no account, comment or newsletter features. It displays advertisements provided by Google AdSense.",
-            "Google and its advertising partners may use cookies or similar technologies to recognise a browser, deliver and measure advertising, prevent fraud and provide personalised or non-personalised ads depending on applicable settings and consent choices.",
-            "You can review Google's advertising privacy information, manage personalised advertising in Google's Ad Settings, or control cookies in your browser. Blocking cookies can reduce or change advertising functionality.",
-            "The site loads typefaces from Google Fonts. Your browser may make a request to Google's servers when loading those files; this is a third-party request and is subject to Google's own privacy information. Browser settings can limit third-party requests.",
-            "GitHub Pages hosts the website and may process technical information needed to deliver and protect the service. Consult GitHub's privacy information for its current practices.",
-            "Advertising consent requirements vary by location. Any required consent or preference controls will be presented when needed.",
-          ],
-        },
-      },
-    },
-    {
-      params: { slug: "terms-and-conditions" },
-      props: {
-        page: {
-          title: "Terms and conditions",
-          description: "Terms for using Retford Now and its independent local information.",
-          intro: "By using this website, you agree to use it lawfully and to treat its content as general information rather than a substitute for advice from the responsible organisation.",
-          paragraphs: [
-            "Retford Now aims to provide useful local context, but opening hours, transport services, prices, contact details and other facts can change. We do not guarantee that every page is complete, current or suitable for a particular decision. Verify important details with the venue, operator or authority.",
-            "The site displays advertisements supplied by Google and its advertising partners. Advertisements are provided by third parties and may use cookies or similar technologies as described in the privacy and cookie policies. Retford Now does not control or guarantee specific advertisements or offers.",
-            "The website and its original text, design and graphics are provided by the site operator. Do not copy or republish substantial content without permission, except where applicable law allows. Third-party names, marks and linked material belong to their respective owners.",
-            "Links to external websites are provided for convenience and do not mean that Retford Now controls or endorses those sites. Their content, availability and terms are their own responsibility.",
-            "Nothing on this site is professional, legal, medical, financial or emergency advice. These terms should be reviewed for the operator's circumstances and the laws that apply before the site is used as a commercial publication.",
-          ],
-        },
-      },
-    },
-    {
-      params: { slug: "advertising-policy" },
-      props: {
-        page: {
-          title: "Advertising policy",
-          description: "How Retford Now approaches advertising, sponsorship and commercial links.",
-          intro: "Retford Now is an independent guide and may display third-party advertisements through Google AdSense.",
-          paragraphs: [
-            "Advertising is supplied by Google and its authorised advertising partners. Advertisements may be labelled or displayed separately from editorial content. Inclusion of an advertisement does not indicate an editorial recommendation.",
-            "Google and its partners may use cookies or similar technologies to deliver, personalise or measure advertising. Read Google's advertising privacy information and use your browser or Google's advertising controls to manage available choices.",
-            "Payment will not guarantee a positive editorial description or a recommendation. Commercial relationships should not determine factual coverage, and any inclusion should remain relevant to readers.",
-            "Prices, availability and offers in any future advertising may change; readers should confirm them with the advertiser. Paid content should comply with applicable advertising and consumer-protection requirements.",
-            "The site does not sell direct access to its editorial pages to advertisers. Sponsorship or affiliate arrangements, if introduced, will be identified as such.",
-          ],
-        },
-      },
-    },
-    {
-      params: { slug: "disclaimer" },
-      props: {
-        page: {
-          title: "Disclaimer",
-          description: "Important limitations on the independent information published by Retford Now.",
-          intro: "Retford Now provides general information to help people explore, visit and learn about Retford. It is not an official council, transport, health or emergency-service website.",
-          paragraphs: [
-            "We take care when preparing pages, but local information can change and errors can occur. Check current details with the responsible venue, service provider or public authority before travelling, spending money or making a decision.",
-            "Nothing on this website is medical, legal, financial, property, accessibility or other professional advice. For advice about your circumstances, contact a suitably qualified professional or the relevant authority.",
-            "Do not use this site to seek emergency assistance. Call 999 for an emergency; use NHS 111 for urgent medical advice that is not life-threatening.",
-            "External links are offered as a convenience. Retford Now does not control third-party content, services or privacy practices and is not responsible for changes to those sites.",
-          ],
-        },
-      },
-    },
-  ];
-  return [...sectionPaths, ...guidePaths, ...supportingPaths];
-}
+const formatDate = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
-interface Props {
-  section?: (typeof sections)[number];
-  guide?: (typeof guides)[number];
-  page?: {
-    title: string;
-    description: string;
-    intro: string;
-    paragraphs: string[];
-    contactEmail?: string;
-  };
-}
-
-const { section, guide, page } = Astro.props;
-const title = section?.title ?? guide?.title ?? page?.title ?? "Retford Now";
+const title = section?.title ?? guide?.title ?? page?.title ?? SITE_NAME;
 const description = section?.description ?? guide?.description ?? page?.description ?? "";
-const pagePhoto = section
-  ? getSectionPhoto(section.slug)
-  : guide
-    ? getGuidePhoto(guide.section, guide.slug)
-    : getSupportingPhoto(Astro.params.slug ?? "");
+const heroPhoto = getPhoto(section?.photo ?? guide?.photo ?? page?.photo ?? "kingsPark");
+const guideSection = guide ? getSection(guide.section) : undefined;
+const sectionGuides = section ? getGuidesForSection(section.slug) : [];
 const relatedGuides = guide
   ? guides.filter((item) => item.section === guide.section && item.slug !== guide.slug).slice(0, 3)
   : [];
-const sectionGuides = section ? getGuidesForSection(section.slug) : [];
-const articleSections = guide ? getGuideSections(guide) : [];
+const pageUrl = new URL(Astro.url.pathname, SITE_URL).toString();
+
+const breadcrumbs = [
+  { name: SITE_NAME, url: `${SITE_URL}/` },
+  ...(guideSection ? [{ name: guideSection.title, url: `${SITE_URL}/${guideSection.slug}/` }] : []),
+  { name: title, url: pageUrl },
+];
+
+const structuredData: Record<string, unknown>[] = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: breadcrumbs.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: crumb.name,
+      item: crumb.url,
+    })),
+  },
+];
+
+if (guide) {
+  structuredData.push({
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: guide.title,
+    description: guide.description,
+    image: new URL(heroPhoto.src, SITE_URL).toString(),
+    dateModified: guide.updated,
+    author: { "@type": "Person", name: "A Retford resident", url: `${SITE_URL}/about/` },
+    publisher: { "@type": "Organization", name: SITE_NAME, url: `${SITE_URL}/` },
+    mainEntityOfPage: pageUrl,
+  });
+  if (guide.faqs?.length) {
+    structuredData.push({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: guide.faqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.q,
+        acceptedAnswer: { "@type": "Answer", text: faq.a },
+      })),
+    });
+  }
+}
+
+const tocItems = guide
+  ? [
+      ...guide.sections.map((part) => part.heading),
+      ...(guide.faqs?.length ? ["Frequently asked questions"] : []),
+    ]
+  : [];
+
+const creditedPhotos = page?.showPhotoCredits
+  ? Object.values(photos).sort((a, b) => a.caption.localeCompare(b.caption))
+  : [];
 ---
 
-<SiteLayout title={title} description={description}>
+<SiteLayout
+  title={title}
+  description={description}
+  image={heroPhoto.src}
+  type={guide ? "article" : "website"}
+  structuredData={structuredData}
+>
   {section && (
-    <section class="page-hero section-page-hero">
-      <div class="page-hero-inner">
-        <a class="back-link" href="/">← Retford Now</a>
-        <p class="eyebrow eyebrow-dark">YOUR GUIDE TO RETFORD</p>
-        <h1>{section.title}<span>.</span></h1>
-        <p class="page-lede">{section.description}</p>
-      </div>
-    </section>
-  )}
-
-  {section && <PhotoFigure photo={pagePhoto} />}
-
-  {section && (
-    <section class="section-content content-wrap">
-      <div class="section-intro">
-        <p class="eyebrow eyebrow-dark">START HERE</p>
-        <h2>A good place to begin.</h2>
-        <p>{section.description} Browse the guides below for useful context and practical next steps.</p>
-      </div>
-      {sectionGuides.length > 0 ? (
+    <>
+      <section class="page-hero section-page-hero">
+        <div class="page-hero-inner">
+          <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Retford Now</a></nav>
+          <p class="eyebrow eyebrow-dark">YOUR GUIDE TO RETFORD</p>
+          <h1>{section.title}<span>.</span></h1>
+          <p class="page-lede">{section.description}</p>
+        </div>
+      </section>
+      <PhotoFigure photo={heroPhoto} loading="eager" />
+      <section class="section-content content-wrap">
+        <div class="section-intro">
+          <p class="eyebrow eyebrow-dark">START HERE</p>
+          <h2>A good place to begin.</h2>
+          {section.intro.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
         <div class="article-list">
           {sectionGuides.map((item, index) => (
             <a class="article-row" href={`/${item.section}/${item.slug}/`}>
-              <span class="article-index">0{index + 1}</span>
+              <span class="article-index">{String(index + 1).padStart(2, "0")}</span>
               <span class="article-main">
                 <strong>{item.title}</strong>
                 <span>{item.description}</span>
               </span>
-              <span class="article-time">{item.readTime}</span>
+              <span class="article-time">{readTime(item)}</span>
               <span class="article-arrow" aria-hidden="true">↗</span>
             </a>
           ))}
         </div>
-      ) : (
-        <div class="coming-soon">
-          <p>We're building this part of the guide carefully. In the meantime, start with these useful places:</p>
-          <div class="article-list">
-            {guides.slice(0, 3).map((item, index) => (
-              <a class="article-row" href={`/${item.section}/${item.slug}/`}>
-                <span class="article-index">0{index + 1}</span>
-                <span class="article-main">
-                  <strong>{item.title}</strong>
-                  <span>{item.description}</span>
-                </span>
-                <span class="article-arrow" aria-hidden="true">↗</span>
-              </a>
-            ))}
-          </div>
-        </div>
-      )}
-    </section>
+      </section>
+    </>
   )}
 
-  {guide && (
+  {guide && guideSection && (
     <>
       <section class="article-hero">
         <div class="article-hero-inner">
-          <a class="back-link" href={`/${getSection(guide.section)?.slug}/`}>← {getSection(guide.section)?.title}</a>
-          <p class="eyebrow eyebrow-dark">{getSection(guide.section)?.title.toUpperCase()} · {guide.readTime.toUpperCase()}</p>
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <a href="/">Retford Now</a> <span aria-hidden="true">/</span> <a href={`/${guideSection.slug}/`}>{guideSection.title}</a>
+          </nav>
+          <p class="eyebrow eyebrow-dark">{guideSection.title.toUpperCase()} · {readTime(guide).toUpperCase()}</p>
           <h1>{guide.title}<span>.</span></h1>
           <p class="page-lede">{guide.description}</p>
+          <p class="byline">
+            By <a href="/about/">a Retford resident</a> · Last checked <time datetime={guide.updated}>{formatDate(guide.updated)}</time>
+          </p>
         </div>
       </section>
-      <PhotoFigure photo={pagePhoto} />
+      <PhotoFigure photo={heroPhoto} loading="eager" />
       <article class="article-layout content-wrap">
         <div class="article-body">
           <p class="article-intro">{guide.intro}</p>
-          {articleSections.map((part) => (
+          {guide.sections.map((part) => (
             <section class="article-section" id={sectionId(part.heading)}>
               <h2>{part.heading}</h2>
               {part.paragraphs?.map((paragraph) => <p>{paragraph}</p>)}
@@ -260,28 +172,68 @@ const articleSections = guide ? getGuideSections(guide) : [];
                   {part.list.map((item) => <li>{item}</li>)}
                 </ul>
               )}
+              {part.places && (
+                <div class="place-list">
+                  {part.places.map((place) => (
+                    <div class="place-card">
+                      <h3>
+                        {place.url ? (
+                          <a href={place.url} target="_blank" rel="noopener">{place.name}</a>
+                        ) : (
+                          place.name
+                        )}
+                      </h3>
+                      {place.address && <p class="place-address">{place.address}</p>}
+                      <p>{place.detail}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {part.tip && (
+                <p class="local-tip"><strong>Local tip:</strong> {part.tip}</p>
+              )}
+              {part.photo && part.photo !== guide.photo && (
+                <PhotoFigure photo={getPhoto(part.photo)} className="photo-figure inline-photo" />
+              )}
             </section>
           ))}
-          {guide.source && (
-            <aside class="source-card">
-              <span class="source-icon" aria-hidden="true">↗</span>
-              <div>
-                <strong>Check the latest details</strong>
-                <p>For current information, go directly to {guide.source.label}.</p>
-              </div>
-              <a href={guide.source.url} target="_blank" rel="noreferrer">Visit source <span aria-hidden="true">↗</span></a>
+
+          {guide.faqs && guide.faqs.length > 0 && (
+            <section class="article-section faq" id="frequently-asked-questions">
+              <h2>Frequently asked questions</h2>
+              {guide.faqs.map((faq) => (
+                <details>
+                  <summary>{faq.q}</summary>
+                  <p>{faq.a}</p>
+                </details>
+              ))}
+            </section>
+          )}
+
+          {guide.sources && guide.sources.length > 0 && (
+            <aside class="sources">
+              <h2>Sources and further information</h2>
+              <ul>
+                {guide.sources.map((source) => (
+                  <li><a href={source.url} target="_blank" rel="noopener">{source.label}</a></li>
+                ))}
+              </ul>
             </aside>
           )}
-          {guide.note && <p class="editorial-note">{guide.note}</p>}
+
+          <p class="editorial-note">
+            Checked on {formatDate(guide.updated)}. Opening times, timetables and prices change, so please confirm anything important with the organisation concerned.
+            Spotted something out of date? <a href="/contact/">Let me know</a>.
+          </p>
         </div>
         <aside class="article-aside">
           <p class="eyebrow eyebrow-dark">IN THIS GUIDE</p>
           <ul>
-            {articleSections.map((part) => <li><a href={`#${sectionId(part.heading)}`}>{part.heading}</a></li>)}
+            {tocItems.map((heading) => <li><a href={`#${sectionId(heading)}`}>{heading}</a></li>)}
           </ul>
           <div class="aside-note">
             <span aria-hidden="true">✳</span>
-            <p>Local details can change. Check with the relevant venue or service before setting out.</p>
+            <p>Written by a Retford resident. Independent and not affiliated with any council or business.</p>
           </div>
         </aside>
       </article>
@@ -293,7 +245,7 @@ const articleSections = guide ? getGuideSections(guide) : [];
             <div class="related-grid">
               {relatedGuides.map((item) => (
                 <a class="related-card" href={`/${item.section}/${item.slug}/`}>
-                  <span>{getSection(item.section)?.shortTitle}</span>
+                  <span>{guideSection.shortTitle}</span>
                   <strong>{item.title}</strong>
                   <span class="category-arrow" aria-hidden="true">↗</span>
                 </a>
@@ -306,19 +258,49 @@ const articleSections = guide ? getGuideSections(guide) : [];
   )}
 
   {page && (
-    <section class="article-hero">
-      <div class="article-hero-inner">
-        <a class="back-link" href="/">← Retford Now</a>
-        <p class="eyebrow eyebrow-dark">INDEPENDENT LOCAL GUIDE</p>
-        <h1>{page.title}<span>.</span></h1>
-        <p class="page-lede">{page.description}</p>
-      </div>
-      <PhotoFigure photo={pagePhoto} />
+    <>
+      <section class="article-hero">
+        <div class="article-hero-inner">
+          <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Retford Now</a></nav>
+          <p class="eyebrow eyebrow-dark">INDEPENDENT LOCAL GUIDE</p>
+          <h1>{page.title}<span>.</span></h1>
+          <p class="page-lede">{page.description}</p>
+          <p class="byline">Last updated <time datetime={page.updated}>{formatDate(page.updated)}</time></p>
+        </div>
+      </section>
+      <PhotoFigure photo={heroPhoto} loading="eager" />
       <div class="content-wrap simple-page-body">
         <p class="article-intro">{page.intro}</p>
-        {page.contactEmail && <p>Email: <a href={`mailto:${page.contactEmail}`}>{page.contactEmail}</a></p>}
-        {page.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+        {page.contactEmail && (
+          <p class="contact-email">Email: <a href={`mailto:${page.contactEmail}`}>{page.contactEmail}</a></p>
+        )}
+        {page.sections.map((part) => (
+          <section class="article-section">
+            {part.heading && <h2>{part.heading}</h2>}
+            {part.paragraphs?.map((paragraph) => <p>{paragraph}</p>)}
+            {part.list && (
+              <ul>
+                {part.list.map((item) => <li>{item}</li>)}
+              </ul>
+            )}
+          </section>
+        ))}
+        {creditedPhotos.length > 0 && (
+          <ul class="credit-list">
+            {creditedPhotos.map((photo) => (
+              <li>
+                <img src={photo.src} alt="" loading="lazy" decoding="async" width="120" height="80" />
+                <span>
+                  <strong>{photo.caption}</strong>
+                  Photo by <a href={photo.creatorUrl} target="_blank" rel="noopener">{photo.creator}</a> ({photo.dateTaken}),
+                  <a href={photo.sourceUrl} target="_blank" rel="noopener">view on Geograph</a>,
+                  licensed under <a href={photo.licenseUrl} target="_blank" rel="noopener">{photo.license}</a>.
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-    </section>
+    </>
   )}
 </SiteLayout>

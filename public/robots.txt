@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://retford.info/sitemap-index.xml
+Sitemap: https://retfordnow.com/sitemap-index.xml

@@ -1,16 +1,40 @@
 ---
-import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import { SITE_NAME, SITE_URL } from "../data/site";
 
 interface Props {
   title: string;
   description: string;
-  canonicalPath?: string;
+  image?: string;
+  type?: "website" | "article";
+  structuredData?: Record<string, unknown>[];
+  noindex?: boolean;
 }
 
-const { title, description, canonicalPath = Astro.url.pathname } = Astro.props;
-const canonicalUrl = new URL(canonicalPath, Astro.site);
+const {
+  title,
+  description,
+  image = "/images/saturday-market.jpg",
+  type = "website",
+  structuredData = [],
+  noindex = false,
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, SITE_URL).toString();
+const imageUrl = new URL(image, SITE_URL).toString();
+const fullTitle = title === SITE_NAME ? SITE_NAME : `${title} | ${SITE_NAME}`;
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: `${SITE_URL}/`,
+    description: "An independent guide to Retford, Nottinghamshire, written by a Retford resident.",
+    inLanguage: "en-GB",
+  },
+  ...structuredData,
+];
 ---
 
 <!doctype html>
@@ -18,16 +42,31 @@ const canonicalUrl = new URL(canonicalPath, Astro.site);
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#173f35" />
+    <link rel="stylesheet" href="/styles/global.css?v=2026-12" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonicalUrl} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={imageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
     <script
       async
       src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6766680365418435"
       crossorigin="anonymous"
     ></script>
-    <title>{title} | Retford Now</title>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

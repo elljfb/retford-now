@@ -1,0 +1,21 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { sections } from "../data/site";
+---
+
+<SiteLayout title="Page not found" description="The page you were looking for couldn't be found." noindex>
+  <section class="article-hero">
+    <div class="article-hero-inner">
+      <p class="eyebrow eyebrow-dark">ERROR 404</p>
+      <h1>Page not found<span>.</span></h1>
+      <p class="page-lede">That page doesn't exist, or it may have moved when the guide was reorganised. Try one of the sections below.</p>
+    </div>
+  </section>
+  <div class="content-wrap simple-page-body">
+    <ul class="not-found-links">
+      {sections.map((section) => (
+        <li><a href={`/${section.slug}/`}>{section.title}</a>: {section.description}</li>
+      ))}
+    </ul>
+  </div>
+</SiteLayout>
